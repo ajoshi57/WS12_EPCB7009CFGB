@@ -1,9 +1,13 @@
-/*
- * f01-tripcntrs.c
- *
- *  Created on: 25-Sep-2026
- *      Author: Arvind Joshi
- */
+/****************************************************
+  FILE NAME     : f01-tripcntrs.c
+  ORIGINATOR    : A Joshi
+  LAST EDITED   : 17 DEC 2026
+  PROJECT       : WS12_EPCB7009
+  Target        : TM4C129DNCPDT
+  Crystal       : 25.0000Mhz
+  PLL Oper      : 480MHz
+ ****************************************************/
+/**/
 
 #define DEBUG 0
 
@@ -27,6 +31,7 @@ int init_tripcntrs_mutex(void);
 int incr_tripcntrs_mutex(uint8_t inputno, ALARMENTRY_T *alarmentry);
 int copy_tripcntrs_mutex(TRIPCNTRS_T *tripcntrs);
 //
+int boot_tripcntrs(void);
 
 //fns defined here...
 int create_mutex_access_tripcntrs(void)
@@ -63,6 +68,8 @@ int init_tripcntrs_mutex(void)
             g_TRIPCNTRS.outputcnt[j] = 0;
         }
 
+        //////////////////////////////////////////////
+        EEPROM_WriteTrip(&g_TRIPCNTRS);
         //////////////////////////////////////////////
         xSemaphoreGive( g_mutex_access_tripcntrs);
     }
@@ -120,7 +127,9 @@ int incr_tripcntrs_mutex(uint8_t inputno, ALARMENTRY_T *alarmentry)
                 }
             }
             //==========================================================
-            //==========================================================
+            //////////////////////////////////////////////
+            EEPROM_WriteTrip(&g_TRIPCNTRS);
+           //==========================================================
         }
         //////////////////////////////////////////////
         xSemaphoreGive( g_mutex_access_tripcntrs);
@@ -151,6 +160,13 @@ int copy_tripcntrs_mutex(TRIPCNTRS_T *tripcntrs)
     return ret;
 }
 
+int boot_tripcntrs(void)
+{
+    int ret;
+    //
+    ret = EEPROM_ReadTrip(&g_TRIPCNTRS);
+    return ret;
+}
 
 //
 

@@ -1,9 +1,13 @@
-/*
- * f02-dbase-access.h
- *
- *  Created on: 21-Apr-2026
- *      Author: Arvind Joshi
- */
+/****************************************************
+  FILE NAME     : f02-dbase-access.h
+  ORIGINATOR    : A Joshi
+  LAST EDITED   : 17 DEC 2026
+  PROJECT       : WS12_EPCB7009
+  Target        : TM4C129DNCPDT
+  Crystal       : 25.0000Mhz
+  PLL Oper      : 480MHz
+ ****************************************************/
+/**/
 
 #ifndef C55_EEPROM_INC_F02_DBASE_ACCESS_H_
 #define C55_EEPROM_INC_F02_DBASE_ACCESS_H_
@@ -22,6 +26,7 @@
 //
 #include "f99-struct-configdbase.h"
 #include "f04-configdbase.h"
+#include "f99-struct-tripcntrs.h"
 
 /////////////////////////////////////////////////////////////////////
 //FNs protos defined here...
@@ -56,6 +61,12 @@ int EEPROM_Serial_serno(uint8_t *serno, uint8_t len);
 int EEPROM_Serial_desc(uint8_t *desc, uint8_t len);
 int EEPROM_WriteSerial(void);
 int EEPROM_ReadSerial(void);
+//=====================================================================
+//
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+//TRIP Access
+int EEPROM_WriteTrip(TRIPCNTRS_T *tripcntrs);
+int EEPROM_ReadTrip(TRIPCNTRS_T *tripcntrs);
 //=====================================================================
 //
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

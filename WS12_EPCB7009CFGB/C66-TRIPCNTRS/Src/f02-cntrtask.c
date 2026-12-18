@@ -63,7 +63,10 @@ void StartTaskCntr(void *arg)
             ;   //stuck here
     }
     //================================================================================
-    init_tripcntrs_mutex();
+    //**AJ added recovery of Trip Counters 17DEC26
+    //init_tripcntrs_mutex();
+    boot_tripcntrs();
+
     //
     //================================================================================
     while(1)

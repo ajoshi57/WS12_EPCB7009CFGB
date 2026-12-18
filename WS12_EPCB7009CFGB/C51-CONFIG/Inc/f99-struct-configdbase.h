@@ -1,7 +1,7 @@
 /****************************************************
   FILE NAME		: f99-struct-configdbase.h
   ORIGINATOR	: A Joshi
-  LAST EDITED   : 05 MAY 2026
+  LAST EDITED   : 17 DEC 2026
   PROJECT       : WS12_EPCB7011
   Target        : TM4C129DNCPDT
   Crystal       : 25.0000Mhz
@@ -18,17 +18,7 @@
 //
 //
 //==================================================
-//EEPROM
-//Test words starting at 0
-#define RESERVED_TEST_BASE_WORD 0
 //==================================================
-#define EPSERIAL_DBASE_BASE_WORD_MAIN 4
-#define EPSERIAL_DBASE_BASE_WORD_SIZE 11   //44 Bytes
-#define EPSERIAL_DBASE_BASE_WORD_BKP  15
-//
-#define EPOAMCFG_DBASE_BASE_WORD_MAIN 26
-#define EPOAMCFG_DBASE_BASE_WORD_SIZE 16   //64 Bytes
-#define EPOAMCFG_DBASE_BASE_WORD_BKP  42
 //
 
 

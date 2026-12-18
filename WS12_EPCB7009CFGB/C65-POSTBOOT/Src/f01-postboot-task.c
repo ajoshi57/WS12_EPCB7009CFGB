@@ -18,8 +18,8 @@ extern TaskHandle_t g_postbootup_task;
 
 #define DEBUG 0
 
-extern int statemcpw_start(int debugon);
-extern int statemcgf_start(int debugon);
+extern int statemcpw_start(int debugon, uint8_t start);
+extern int statemcgf_start(int debugon, uint8_t start);
 extern void set_noutput_enable(void);
 
 //fns defined here...
@@ -63,8 +63,8 @@ void StartTaskPostBoot(void *argument)
      vTaskDelay(1000); //1 secs
      drive_cardready(1);
      debug_msg("CARD Ready !\r\n");
-     statemcgf_start(1);
-     statemcpw_start(1);
+     statemcgf_start(1,1);
+     statemcpw_start(1,1);
      vTaskDelay(1000);
      set_noutput_enable();
      debug_msg("Output Buffers Enabled !\r\n");

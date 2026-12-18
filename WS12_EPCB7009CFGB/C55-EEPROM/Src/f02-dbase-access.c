@@ -1,9 +1,13 @@
-/*
- * f02-dbase-access.c
- *
- *  Created on: 21-Apr-2026
- *      Author: Arvind Joshi
- */
+/****************************************************
+  FILE NAME     : f02-dbase-access.c
+  ORIGINATOR    : A Joshi
+  LAST EDITED   : 17 DEC 2026
+  PROJECT       : WS12_EPCB7009
+  Target        : TM4C129DNCPDT
+  Crystal       : 25.0000Mhz
+  PLL Oper      : 480MHz
+ ****************************************************/
+/**/
 
 #include "f02-dbase-access.h"
 
@@ -12,7 +16,6 @@ TESTDBASE_T   g_TESTREF;
 TESTDBASE_T   g_TEST_DBASE;
 SERIALDBASE_T g_SERIAL_DBASE;
 OAMCFGDBASE_T g_CFG_DBASE;
-
 //
 ////////////////////////////////////////////////////////////////
 #define EEPROM_TESTSTART_WORD 0
@@ -24,6 +27,10 @@ OAMCFGDBASE_T g_CFG_DBASE;
 #define EEPROM_CFGSTART_WORD    19  //4 + 15                           // Starting word offset
 #define EEPROM_CFGSTART_ADDR   (EEPROM_CFGSTART_WORD * 4)              // Byte address
 /////////////////////////////////////////////////////////////////////
+#define EEPROM_TRIPSTART_WORD    35  //19 + 16                           // Starting word offset
+#define EEPROM_TRIPSTART_ADDR   (EEPROM_TRIPSTART_WORD * 4)              // Byte address
+/////////////////////////////////////////////////////////////////////
+
 //FNs protos defined here...
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //TEST Access
@@ -58,6 +65,15 @@ int EEPROM_WriteSerial(void);
 int EEPROM_ReadSerial(void);
 //=====================================================================
 //
+//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+//TRIP Access
+int EEPROM_WriteTrip(TRIPCNTRS_T *tripcntrs);
+int EEPROM_ReadTrip(TRIPCNTRS_T *tripcntrs);
+//=====================================================================
+//
+
+
+
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 int boot_testdbase_eeprom(int *result, uint8_t *failstep);
 int boot_serialdbase_eeprom(int *result, uint8_t *failstep);
@@ -513,8 +529,9 @@ int EEPROM_ReadOAMConfig(void)
         EEPROM_CFGSTART_ADDR,   // Source EEPROM byte address (4 * word offset)
         sizeof(OAMCFGDBASE_T)   // Number of bytes to read (64)
     );
-    endx:
+    //
     ret = 0;
+    endx:
     return ret;
 }
 
@@ -667,10 +684,59 @@ int EEPROM_ReadSerial(void)
         EEPROM_SERIALSTART_ADDR,   // Source EEPROM byte address (4 * word offset)
         sizeof(SERIALDBASE_T)   // Number of bytes to read
     );
-    endx:
+    //
     ret = 0;
+    endx:
     return ret;
 }
+
+int EEPROM_WriteTrip(TRIPCNTRS_T *tripcntrs)
+{
+    int ret = -1;
+    uint32_t ui32Result = 0;
+    TRIPCNTRS_T *ptr;
+    //
+    ptr = (TRIPCNTRS_T *)tripcntrs;
+    if (ptr == NULL)
+    {
+        goto endx;
+    }
+    ui32Result = EEPROMProgram(
+        (uint32_t *)ptr,       // Source buffer (must be word-aligned)
+        EEPROM_TRIPSTART_ADDR,   // Destination EEPROM byte address (4 * word offset)
+        sizeof(TRIPCNTRS_T)   // Number of bytes to write
+    );
+    /////////////////////////////
+    if(ui32Result == 0)
+    {
+        ret = 0;
+    }
+    /////////////////////////////
+    endx:
+    return ret;
+}
+
+int EEPROM_ReadTrip(TRIPCNTRS_T *tripcntrs)
+{
+    int ret = -1;
+    TRIPCNTRS_T *ptr;
+    ptr = (TRIPCNTRS_T *)tripcntrs;
+    if (ptr == NULL)
+    {
+        goto endx;
+    }
+    EEPROMRead(
+        (uint32_t *)ptr,       // Destination buffer (must be word-aligned)
+        EEPROM_TRIPSTART_ADDR,   // Source EEPROM byte address (4 * word offset)
+        sizeof(TRIPCNTRS_T)   // Number of bytes to read
+    );
+    //
+    ret = 0;
+    endx:
+    return ret;
+
+}
+
 
 int boot_testdbase_eeprom(int *result, uint8_t *failstep)
 {

@@ -1,7 +1,7 @@
 /****************************************************
   FILE NAME     : f04-logicdefcfg.c
   ORIGINATOR    : A Joshi
-  LAST EDITED   : 29 OCT 2026
+  LAST EDITED   : 17 DEC 2026
   PROJECT       : WS12_EPCB7009
   Target        : TM4C129DNCPDT
   Crystal       : 25.0000Mhz
@@ -40,8 +40,8 @@ int program_map(uint8_t channo, uint8_t mapvalue, int debugon);
 static int reevaluate_enabalarm(OAMCFGDBASE_T *cfgdbase, uint8_t *newenabalarm);
 //
 int clear_alarmrelay(void);
-int statemcpw_start(int debugon);
-int statemcgf_start(int debugon);
+int statemcpw_start(int debugon, uint8_t start);
+int statemcgf_start(int debugon, uint8_t start);
 
 //fn protos defined here...
 /*****************************************************************************
@@ -688,6 +688,9 @@ int program_gf(uint8_t channo, uint8_t gfvalue, int debugon)
         c2 = channo;
     }
     //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    //Stop GF StateMC
+    statemcgf_start(1,0);
+    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     //Write
     for(j = c1;j < (c2+1);j++)
     {
@@ -739,6 +742,10 @@ int program_gf(uint8_t channo, uint8_t gfvalue, int debugon)
     //
     ////////////////
     endx:
+    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    //Start GF StateMC
+    statemcgf_start(1,1);
+    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     return ret;
     ////////////////
     //
@@ -776,6 +783,9 @@ int program_pw(uint8_t channo, uint8_t pwvalue, int debugon)
         c1 = channo;
         c2 = channo;
     }
+    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    //Stop PW StateMC
+    statemcpw_start(1,0);
     //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     //Write
     for(j = c1;j < (c2+1);j++)
@@ -828,6 +838,10 @@ int program_pw(uint8_t channo, uint8_t pwvalue, int debugon)
     //
     ////////////////
     endx:
+    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    //Start PW StateMC
+    statemcpw_start(1,1);
+    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     return ret;
     ////////////////
     //
@@ -1039,7 +1053,7 @@ int clear_alarmrelay(void)
     //
 }
 
-int statemcpw_start(int debugon)
+int statemcpw_start(int debugon, uint8_t start)
 {
     int ret = -1;
     int c1,c2,j,flg;
@@ -1048,7 +1062,10 @@ int statemcpw_start(int debugon)
     //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     //Write Cycle mcstart
     addr = 44;
-    wdata = 0x01;
+    if(start == 0)
+        wdata = 0x0;
+    else
+        wdata = 0x01;
     flg = twi1logic_writecycle(0, addr, wdata);
     if(flg != 0)
     {
@@ -1064,7 +1081,7 @@ int statemcpw_start(int debugon)
     vTaskDelay(100);
     //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     //Read Cycle mcstart
-    exdata = 0x01;
+    exdata = wdata;
     flg = twi1logic_readcycle(0, addr, &rdata);
     if(flg != 0)
     {
@@ -1092,7 +1109,7 @@ int statemcpw_start(int debugon)
     //
 }
 
-int statemcgf_start(int debugon)
+int statemcgf_start(int debugon, uint8_t start)
 {
     int ret = -1;
     int c1,c2,j,flg;
@@ -1101,7 +1118,10 @@ int statemcgf_start(int debugon)
     //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     //Write Cycle mcstart
     addr = 43;
-    wdata = 0x01;
+    if(start == 0)
+        wdata = 0x0;
+    else
+        wdata = 0x01;
     flg = twi1logic_writecycle(0, addr, wdata);
     if(flg != 0)
     {
@@ -1117,7 +1137,7 @@ int statemcgf_start(int debugon)
     vTaskDelay(100);
     //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     //Read Cycle mcstart
-    exdata = 0x01;
+    exdata = wdata;
     flg = twi1logic_readcycle(0, addr, &rdata);
     if(flg != 0)
     {

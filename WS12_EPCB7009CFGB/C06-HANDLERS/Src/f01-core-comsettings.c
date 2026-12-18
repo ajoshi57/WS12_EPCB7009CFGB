@@ -1,7 +1,7 @@
 /****************************************************
   FILE NAME		: f01-core-comsettings.c
   ORIGINATOR	: A Joshi
-  LAST EDITED   : 10 MAY 2026
+  LAST EDITED   : 17 DEC 2026
   PROJECT       : WS12_EPCB7011CFGB
   Target        : TM4C129DNCPDT
   Crystal       : 25.0000Mhz
@@ -796,9 +796,20 @@ int handle_setglitchfilter(int argc, char **argv, uint8_t cmdkwlen, char *respon
     {
         u8gfvalue = 7;
     }
-    else //if(num == 5 && den == 0)
+    else if(num == 5 && den == 0)
     {
         u8gfvalue = 8;
+    }
+    else
+    {
+        memset(oammsg,0,MAX_RESPSTRING_SIZE);
+        sprintf((char *)oammsg, "Illegal GF String !\r\nSYNTAX ERROR !\r\n@FAIL@\r\n");
+#if DEBUG
+        debug_msg((char *)oammsg);
+#endif
+        construct_oam_responsepkt(oammsg, oamresp);
+        memcpy(response_buf, oamresp->resppkt, oamresp->totallen );
+        goto endx;
     }
 	////////////////////////////////////////////////////////////////////////////////
     flg = EEPROM_OAMConfig_glitchfilter_factor(u8channo, u8gfvalue);
@@ -972,14 +983,10 @@ int handle_setoutputpulse(int argc, char **argv, uint8_t cmdkwlen, char *respons
         strcat(response_buf, "Arg-1 is <ChanNo> 1-16 or 'all'\r\n");
         strcat(response_buf, "Arg-2 is <PulseValue> String \r\n");
         strcat(response_buf, "Valid Settings are: \r\n");
-        strcat(response_buf, "5ms XXms YYYms or 1000ms \r\n");
+        strcat(response_buf, "XXms YYYms or 1000ms \r\n");
         strcat(response_buf, "where XX  is 10,  20,  50\r\n");
         strcat(response_buf, "where YYY is 100, 150, 200, 250, 300, 350\r\n");
         strcat(response_buf, "             400, 450, 500, 600, 750\r\n");
-		 //
-		 memset(buf,0,sizeof(buf));
-         sprintf(buf, "E.G. %s 5 5ms<CR>\r\n", setoutputpulse.command_name);
-		 strcat(response_buf,buf);
 		 //
          memset(buf,0,sizeof(buf));
          sprintf(buf, "E.G. %s 8 50ms<CR>\r\n", setoutputpulse.command_name);
@@ -1078,31 +1085,11 @@ int handle_setoutputpulse(int argc, char **argv, uint8_t cmdkwlen, char *respons
 		goto endx;
 	}
 	////////////////////////////////////////////////////////////////
-	//extpected one of 2
-	//A. 5ms                 3 chars
-	//B. XXms                4 chars
-	//C. YYYms               5 chars
-	//D. 1000ms              6 chars
-	if(lenstr2 == 3)
-	{
-		flg = strncmp(argv[2], "5ms",strlen("5ms"));
-		if(flg == 0)
-		{
-			u8pwset = 0;
-		}
-		else 
-		{
-			memset(oammsg,0,MAX_RESPSTRING_SIZE);
-			sprintf((char *)oammsg, "Illegal Argument String ('5ms' expected) !\r\nSYNTAX ERROR !\r\n@FAIL@\r\n");
-	#if DEBUG
-			debug_msg((char *)oammsg);
-	#endif
-			construct_oam_responsepkt(oammsg, oamresp);
-			memcpy(response_buf, oamresp->resppkt, oamresp->totallen );
-			goto endx;		
-		}
-	}
-	else if(lenstr2 == 4)
+	//extpected one of 3
+	//A. XXms                4 chars
+	//B. YYYms               5 chars
+	//C. 1000ms              6 chars
+	if(lenstr2 == 4)
 	{
 		//XXms
 		 memset(buf,0,sizeof(buf));
@@ -1741,17 +1728,17 @@ int handle_resetcard(int argc, char **argv, uint8_t cmdkwlen, char *response_buf
     if(selhelp != 0)
     {
         construct_oam_large_template_responsepkt((uint8_t *)response_buf, RESPONSE_BUF_SIZE);
-         strcat(response_buf, setcomdefaults.help_str);
+         strcat(response_buf, resetcard.help_str);
          strcat(response_buf, "\r\n");
         //
         memset(buf,0,sizeof(buf));
-        sprintf(buf, "Cmd String <%s> has 1 Arg :\r\n", setcomdefaults.command_name);
+        sprintf(buf, "Cmd String <%s> has 1 Arg :\r\n", resetcard.command_name);
         strcat(response_buf, buf);
         //
         //ARG-1, <Group>
         strcat(response_buf, "Arg-1 a fixed string for execution 'exe'\r\n");
         memset(buf,0,sizeof(buf));
-        sprintf(buf, "E.G. %s exe\r\n", setcomdefaults.command_name);
+        sprintf(buf, "E.G. %s exe\r\n", resetcard.command_name);
         strcat(response_buf, buf);
          //
          strcat(response_buf, "Device shall Re-START Card stored configuration is applied\r\n");
