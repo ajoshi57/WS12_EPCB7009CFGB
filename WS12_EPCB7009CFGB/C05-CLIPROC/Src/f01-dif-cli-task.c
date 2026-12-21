@@ -67,12 +67,17 @@ extern int process_command(char *command, char *responsebuf);
 static char g_response_buf[MAX_RESPONSE_PAGE];
 
 #define CTRL(s)         ((s)-'@')
-#define PromptStr SYSPROMPT
+//#define PromptStr SYSPROMPT
+//Now the prompt is either default or user defined **AJ 18DEC26
+static char g_prompt[30];
+#define PromptStr g_prompt
 //
 
 
 ////////////////////////////////////////////////////////////////////////////////////////
 //Fn defined here....
+void set_prompt_string(char *str, int len);
+//
 static int get_maxmatch(int list_size, char *match[MAX_MATCH_COMMANDS + 1]);
 static void add_history(char *buffer,
 		char hist[MAX_HISTORY_ENTRIES][HISTORY_BUFFER_ENTRY_SIZE],
@@ -86,6 +91,12 @@ static char* get_history_next(
 //
 void StartTaskU0Msg(void *argument);
 ////////////////////////////////////////////////////////////////////////////////////////
+void set_prompt_string(char *str, int len)
+{
+    memset(g_prompt,0,sizeof(g_prompt));
+    strncpy(g_prompt, str, len);
+}
+
 
 int get_maxmatch(int list_size, char *match[MAX_MATCH_COMMANDS + 1]) {
 	int i;

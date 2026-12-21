@@ -38,13 +38,16 @@ typedef struct __attribute__((__packed__))  _testdbase_
 //
 typedef struct __attribute__((__packed__))  _serialdbase_
 {
-    //No of words = 15
+    //No of words = 15 + 7 = 22
     uint8_t cardserial[24]; //6,24
     uint32_t validcardserial; //1,4
     //
     uint8_t carddesc[24];   //6,24
     uint32_t validcarddesc; //1,4
     //
+    uint8_t customprompt[24];   //6,24
+    uint32_t validprompt; //1,4
+
     //
     uint32_t isvalid; //1,4
     //

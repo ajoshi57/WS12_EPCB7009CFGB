@@ -19,6 +19,9 @@ static BOOTSTATUS_T BOOT_STATUS;
 static SemaphoreHandle_t g_mutex_access_bootstatus;
 //
 extern TaskHandle_t g_bootup_task;
+extern void set_prompt_string(char *str, int len);
+
+
 
 //fns defined here...
 void StartTaskBoot(void *argument);
@@ -36,6 +39,8 @@ char *getbootstepstr(uint8_t step);
 void StartTaskBoot(void *argument)
 {
     //////////////////////////////
+    char promptstr[MAX_SERIAL_SIZE + 1];
+    uint32_t validprompt;
     //
 	//init_oamcfgdbase_global();
 	init_bootstatus_mutex();
@@ -74,11 +79,22 @@ void StartTaskBoot(void *argument)
 	{
 		drive_ledselftest(1);
 		debug_msg("SelfTest LED ON\r\n");
+	    copy_serialdbase_promptstr((uint8_t *)&promptstr[0]);
+	    copy_serialdbase_validprompt((uint8_t *)&validprompt);
+	    if(validprompt == VALIDDESC)
+	    {
+	        set_prompt_string((char *)&promptstr[0], strlen(promptstr));
+	    }
+	    else
+	    {
+	        set_prompt_string((char *)SYSPROMPT, strlen(SYSPROMPT));
+	    }
 	}
 	else
 	{
 		drive_ledselftest(0);
 		debug_msg("SelfTest LED OFF\r\n");
+        set_prompt_string((char *)SYSPROMPT, strlen(SYSPROMPT));
 	}
 	//////////////////////////////////////////////////////////////
 	//

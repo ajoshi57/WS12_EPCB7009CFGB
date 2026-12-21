@@ -1,7 +1,7 @@
 /****************************************************
   FILE NAME     : f02-dbase-access.c
   ORIGINATOR    : A Joshi
-  LAST EDITED   : 17 DEC 2026
+  LAST EDITED   : 18 DEC 2026
   PROJECT       : WS12_EPCB7009
   Target        : TM4C129DNCPDT
   Crystal       : 25.0000Mhz
@@ -24,10 +24,10 @@ OAMCFGDBASE_T g_CFG_DBASE;
 #define EEPROM_SERIALSTART_WORD 4
 #define EEPROM_SERIALSTART_ADDR (EEPROM_SERIALSTART_WORD * 4)
 ////////////////////////////////////////////////////////////////
-#define EEPROM_CFGSTART_WORD    19  //4 + 15                           // Starting word offset
+#define EEPROM_CFGSTART_WORD    26  //4 + 22                           // Starting word offset
 #define EEPROM_CFGSTART_ADDR   (EEPROM_CFGSTART_WORD * 4)              // Byte address
 /////////////////////////////////////////////////////////////////////
-#define EEPROM_TRIPSTART_WORD    35  //19 + 16                           // Starting word offset
+#define EEPROM_TRIPSTART_WORD    42  //26 + 16                           // Starting word offset
 #define EEPROM_TRIPSTART_ADDR   (EEPROM_TRIPSTART_WORD * 4)              // Byte address
 /////////////////////////////////////////////////////////////////////
 
@@ -61,6 +61,7 @@ int EEPROM_Serial_clear(void);
 int EEPROM_Serial_default(void);
 int EEPROM_Serial_serno(uint8_t *serno, uint8_t len);
 int EEPROM_Serial_desc(uint8_t *desc, uint8_t len);
+int EEPROM_Serial_prompt(uint8_t *promptstr, uint8_t len);
 int EEPROM_WriteSerial(void);
 int EEPROM_ReadSerial(void);
 //=====================================================================
@@ -633,6 +634,28 @@ int EEPROM_Serial_desc(uint8_t *desc, uint8_t len)
     endx:
     return ret;
 }
+
+int EEPROM_Serial_prompt(uint8_t *promptstr, uint8_t len)
+{
+    int ret = -1;
+    //
+    SERIALDBASE_T *pCfg;
+
+    pCfg = (SERIALDBASE_T *)&g_SERIAL_DBASE;
+    if (pCfg == NULL)
+    {
+        goto endx;
+    }
+    memcpy((void *)pCfg->customprompt, (void *)promptstr,len);
+    pCfg->validprompt = VALIDDESC;
+    pCfg->isvalid = VALIDDBASE;
+    /* Write Setting */
+    ret = EEPROM_WriteSerial();
+    endx:
+    return ret;
+}
+
+
 
 /**
  * @brief  Write SERIALDBASE_T structure to EEPROM starting at byte EEPROM_SERIALSTART_ADDR.

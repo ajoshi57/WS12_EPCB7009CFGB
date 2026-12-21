@@ -1,7 +1,7 @@
 /****************************************************
   FILE NAME		: f04-configdbase.c
   ORIGINATOR	: A Joshi
-  LAST EDITED   : 10 MAY 2026
+  LAST EDITED   : 18 DEC 2026
   PROJECT       : WS12_EPCB7011CFGB
   Target        : TM4C129DNCPDT
   Crystal       : 25.0000Mhz
@@ -41,6 +41,9 @@ void copy_serialdbase_carddesc(uint8_t *carddesc);
 void copy_serialdbase_validcardserial(uint8_t *validcardserial);
 void copy_serialdbase_validcarddesc(uint8_t *validcarddesc);
 void copy_serialdbase_isvalid(uint8_t *isvalid);
+//
+void copy_serialdbase_promptstr(uint8_t *promptstr);
+void copy_serialdbase_validprompt(uint8_t *validprompt);
 ////////////////////////////////////////////////////////////////////////////////////
 //
 
@@ -265,13 +268,13 @@ void copy_oamcfgdbase_isvalid(uint8_t *isvalid)
 //External Global access FNs, SERIALDBASE
 void copy_serialdbase_cardserial(uint8_t *cardserial)
 {
-    memset(cardserial,0,24);
+    memset(cardserial,0,MAX_SERIAL_SIZE + 1);
     memcpy(cardserial,(uint8_t *)&g_SERIAL_DBASE.cardserial[0],MAX_SERIAL_SIZE);
 }
 
 void copy_serialdbase_carddesc(uint8_t *carddesc)
 {
-    memset(carddesc,0,24);
+    memset(carddesc,0,MAX_SERIAL_SIZE + 1);
     memcpy(carddesc,(uint8_t *)&g_SERIAL_DBASE.carddesc[0],MAX_SERIAL_SIZE);
 }
 
@@ -292,6 +295,19 @@ void copy_serialdbase_isvalid(uint8_t *isvalid)
 {
     memset(isvalid,0,4);
     memcpy(isvalid,(uint8_t *)&g_SERIAL_DBASE.isvalid,4);
+}
+
+void copy_serialdbase_promptstr(uint8_t *promptstr)
+{
+    memset(promptstr,0,MAX_SERIAL_SIZE + 1);
+    memcpy(promptstr,(uint8_t *)&g_SERIAL_DBASE.customprompt[0],MAX_SERIAL_SIZE);
+}
+
+
+void copy_serialdbase_validprompt(uint8_t *validprompt)
+{
+    memset(validprompt,0,4);
+    memcpy(validprompt,(uint8_t *)&g_SERIAL_DBASE.validprompt,4);
 }
 
 

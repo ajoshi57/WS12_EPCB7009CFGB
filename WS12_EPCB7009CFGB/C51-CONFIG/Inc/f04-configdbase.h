@@ -1,7 +1,7 @@
 /****************************************************
   FILE NAME		: f04-configdbase.h
   ORIGINATOR	: A Joshi
-  LAST EDITED   : 10 MAY 2026
+  LAST EDITED   : 18 DEC 2026
   PROJECT       : WS12_EPCB7011CFGB
   Target        : TM4C129DNCPDT
   Crystal       : 25.0000Mhz
@@ -48,6 +48,9 @@ void copy_serialdbase_carddesc(uint8_t *carddesc);
 void copy_serialdbase_validcardserial(uint8_t *validcardserial);
 void copy_serialdbase_validcarddesc(uint8_t *validcarddesc);
 void copy_serialdbase_isvalid(uint8_t *isvalid);
+//
+void copy_serialdbase_promptstr(uint8_t *promptstr);
+void copy_serialdbase_validprompt(uint8_t *validprompt);
 ////////////////////////////////////////////////////////////////////////////////////
 
 

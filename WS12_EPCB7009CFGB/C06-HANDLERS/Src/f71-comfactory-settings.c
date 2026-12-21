@@ -1,7 +1,7 @@
 /****************************************************
   FILE NAME		: f71-comfactory-settings.c
    ORIGINATOR	: A Joshi
-  LAST EDITED   : 10 OCT 2026
+  LAST EDITED   : 18 DEC 2026
   PROJECT       : WS12_EPCB7011CFGB
   Target        : TM4C129DNCPDT
   Crystal       : 25.0000Mhz
@@ -16,11 +16,16 @@
 extern SERIALDBASE_T SERIAL_DBASE;
 extern OAMCFGDBASE_T OAM_CONFIG_DBASE;
 
+//
+extern void set_prompt_string(char *str, int len);
+
 int handle_setcomserial(int argc, char **argv, uint8_t cmdkwlen, char *response_buf);
 int handle_setcomdesc(int argc, char **argv, uint8_t cmdkwlen, char *response_buf);
+int handle_setprompt(int argc, char **argv, uint8_t cmdkwlen, char *response_buf);
 int handle_wipemem(int argc, char **argv, uint8_t cmdkwlen, char *response_buf);
 int handle_logici2cwrrd(int argc, char **argv, uint8_t cmdkwlen, char *response_buf);
 //
+
 
 void init_difcommand_list_comfactory_settings(void);
 
@@ -45,12 +50,23 @@ CMDMSG_T setcomdesc =
 		&handle_setcomdesc     //handler fn
 };
 
+CMDMSG_T setprompt =
+{
+        "#ffsetprompt#", //cmdstr
+        2,
+        "Set CLI Prompt String\r\n", //help_str
+        (CLIGROUP_COMFACTORYSET + 3), //command_id
+        AUTH_SUPERUSER,         //auth_level
+        &handle_setprompt     //handler fn
+};
+
+
 CMDMSG_T wipemem =
 {
         "#ffwipemem#", //cmdstr
         2,
         "CLEAR FACTORY and/or CONFIGURATION Memory\r\n", //help_str
-        (CLIGROUP_COMFACTORYSET + 3), //command_id
+        (CLIGROUP_COMFACTORYSET + 4), //command_id
         AUTH_SUPERUSER,        //auth_level
         &handle_wipemem       //handler fn
 };
@@ -60,7 +76,7 @@ CMDMSG_T logici2cwrrd =
         "#fflogici2cwrrd#", //cmdstr
         2,
         "FACTORY TEST LOGIC I2C Registers Write/Read TEST repeated <Count> times\r\n", //help_str
-        (CLIGROUP_COMFACTORYSET + 4), //command_id
+        (CLIGROUP_COMFACTORYSET + 5), //command_id
         AUTH_SUPERUSER,        //auth_level
         &handle_logici2cwrrd       //handler fn
 };
@@ -156,22 +172,21 @@ int handle_setcomserial(int argc, char **argv, uint8_t cmdkwlen, char *response_
          strcat(response_buf, "\r\n");
          //
          memset(buf,0,sizeof(buf));
-         sprintf(buf, "Cmd String <%s> has 2 Args :\r\n", setcomserial.command_name);
+         sprintf(buf, "Cmd String <%s> has 1 Arg :\r\n", setcomserial.command_name);
          strcat(response_buf, buf);
          //
-         strcat(response_buf, "Arg-1 is <CardNo> '1-2'\r\n");
-         strcat(response_buf, "Arg-2 is a String Argument representing Card Serial Number\r\n");
+         strcat(response_buf, "Arg-1 is a String Argument representing Card Serial Number\r\n");
          strcat(response_buf, "Serial String could be the card unique serial identity\r\n");
-         strcat(response_buf, "This string shall displayed by the #ffsetcomserial# command\r\n");
+         strcat(response_buf, "This string shall displayed by the #showsettings# command\r\n");
          strcat(response_buf, "String of upto 2-20 chars without spaces\r\n");
          strcat(response_buf, "Use Underscore chars where spaces are required\r\n");
          //
          memset(buf,0,sizeof(buf));
-         sprintf(buf, "E.G. %s <CardNo> <Serial No String> <CR>\r\n", setcomserial.command_name);
+         sprintf(buf, "E.G. %s <Serial No String> <CR>\r\n", setcomserial.command_name);
          strcat(response_buf,buf);
          //
          memset(buf,0,sizeof(buf));
-         sprintf(buf, "E.G. %s 1 SERNO_1001 <CR>\r\n", setcomserial.command_name);
+         sprintf(buf, "E.G. %s SERNO_1001 <CR>\r\n", setcomserial.command_name);
          strcat(response_buf,buf);
          //
          memset(buf,0,sizeof(buf));
@@ -366,22 +381,21 @@ int handle_setcomdesc(int argc, char **argv, uint8_t cmdkwlen, char *response_bu
          strcat(response_buf, "\r\n");
          //
          memset(buf,0,sizeof(buf));
-         sprintf(buf, "Cmd String <%s> has 2 Args :\r\n", setcomdesc.command_name);
+         sprintf(buf, "Cmd String <%s> has 1 Arg :\r\n", setcomdesc.command_name);
          strcat(response_buf, buf);
          //
-         strcat(response_buf, "Arg-1 is <CardNo> '1-2'\r\n");
-         strcat(response_buf, "Arg-2 is a String Argument representing Card Description\r\n");
+         strcat(response_buf, "Arg-1 is a String Argument representing Card Description\r\n");
          strcat(response_buf, "Description String could be the card h/w identity\r\n");
-         strcat(response_buf, "This string shall displayed by the #ffsetcomdesc# command\r\n");
+         strcat(response_buf, "This string shall displayed by the #showsettings# command\r\n");
          strcat(response_buf, "String of upto 2-20 chars without spaces\r\n");
          strcat(response_buf, "Use Underscore chars where spaces are required\r\n");
          //
          memset(buf,0,sizeof(buf));
-         sprintf(buf, "E.G. %s <CardNo> <Desc String><CR>\r\n", setcomdesc.command_name );
+         sprintf(buf, "E.G. %s <Desc String><CR>\r\n", setcomdesc.command_name );
          strcat(response_buf, buf);
          //
          memset(buf,0,sizeof(buf));
-         sprintf(buf, "E.G. %s 1 EPCB-2737-O-00<CR>\r\n", setcomdesc.command_name);
+         sprintf(buf, "E.G. %s  EPCB-9012-H-01 <CR>\r\n", setcomdesc.command_name);
          strcat(response_buf, buf);
          //
  		strcat((char *)response_buf, "@OK@\r\n##");
@@ -481,6 +495,213 @@ int handle_setcomdesc(int argc, char **argv, uint8_t cmdkwlen, char *response_bu
 	return ret;
 	///////////////////////////////
 }
+
+int handle_setprompt(int argc, char **argv, uint8_t cmdkwlen, char *response_buf)
+{
+    //possibilities
+    //setprompt
+    //setprompt help
+    //setprompt ?
+    //setprompt <Prompt String>
+    int c1 = 0;
+    int c1x = 0;
+    int selhelp = 0;
+    int ret = RET_FAIL;
+    //////////////////////////////////////////////////////////////////////////
+    uint8_t lenarg1;
+    //////////////////////////////////////////////////////////////////////////
+    //
+    uint16_t superlen,msglen ;
+    char buf[100];
+    int j;
+    int flg;
+    uint8_t tpromptstr[24];
+    uint8_t promptstr[24];
+    ///////////////////////////////////////////////////////////////////////////
+    uint8_t *oammsg = (uint8_t *) pvPortMalloc(sizeof(uint8_t) * MAX_RESPSTRING_SIZE);
+    if (oammsg == NULL)
+    {
+        debug_msg("\r\nhandle_difsetcarddesc: FAIL Alloc Mem - 'oammsg'\r\n");
+        while (1)
+            ;   //stuck here
+    }
+    ///////////////////////////////////////////////////////////////////////////
+    VALIDRESP_T *oamresppkt = (VALIDRESP_T *) pvPortMalloc(sizeof(VALIDRESP_T));
+    if(oamresppkt == NULL)
+    {
+        debug_msg("\r\nhandle_difsetcarddesc: FAIL Alloc Mem - 'VALIDRESP_T'\r\n");
+        while (1)
+            ;   //stuck here
+    }
+    ///////////////////////////////////////////////////////////////////////////
+    ///////////////////////////////
+    //arg check and help
+    if (argc != 1 && argc != 2)
+    {
+        memset(oammsg,0,MAX_RESPSTRING_SIZE);
+        sprintf((char *)oammsg, "Incorrect Argument Count !\r\n");
+        strcat((char *)oammsg, "SYNTAX ERROR\r\n@FAIL@\r\n");
+        construct_oam_responsepkt(oammsg, oamresppkt);
+#if DEBUG
+        debug_msg((char *)oamresppkt->resppkt);
+#endif
+        memcpy(response_buf, oamresppkt->resppkt, oamresppkt->totallen );
+        goto endx;
+    }
+    //check...this could be 'help'
+    selhelp = 0;
+    if (argc == 1)
+    {
+        selhelp = 1;
+    }
+    else if (argc == 2)
+    {
+        if ((argc == 2) && (argv[1] == NULL))
+        {
+            memset(oammsg,0,MAX_RESPSTRING_SIZE);
+            sprintf((char *)oammsg, "Execution Error !\r\n@FAIL@\r\n");
+            construct_oam_responsepkt(oammsg, oamresppkt);
+#if DEBUG
+           debug_msg((char *)oamresppkt->resppkt);
+#endif
+           memcpy(response_buf, oamresppkt->resppkt, oamresppkt->totallen );
+           goto endx;
+        }
+        else
+        {
+            c1 = strncmp(argv[1], "help",strlen("help"));
+            c1x = strncmp(argv[1], "?",1);
+            if (c1 == 0 || c1x == 0)
+            {
+                selhelp = 1;
+            }
+        }
+    }
+    if(selhelp != 0)
+    {
+         construct_oam_large_template_responsepkt((uint8_t *)response_buf, RESPONSE_BUF_SIZE);
+         strcat(response_buf, "\r\n");
+         strcat(response_buf, setprompt.help_str);
+         strcat(response_buf, "\r\n");
+         //
+         memset(buf,0,sizeof(buf));
+         sprintf(buf, "Cmd String <%s> has 1 Arg :\r\n", setprompt.command_name);
+         strcat(response_buf, buf);
+         //
+         strcat(response_buf, "Arg-1 is a String Argument representing Card Description\r\n");
+         strcat(response_buf, "Description String could be the card h/w identity\r\n");
+         strcat(response_buf, "This string shall displayed as CLI Prompt\r\n");
+         strcat(response_buf, "String of upto 2-20 chars without spaces\r\n");
+         strcat(response_buf, "Use Underscore chars where spaces are required\r\n");
+         //
+         memset(buf,0,sizeof(buf));
+         sprintf(buf, "E.G. %s  <Prompt String><CR>\r\n", setprompt.command_name );
+         strcat(response_buf, buf);
+         //
+         memset(buf,0,sizeof(buf));
+         sprintf(buf, "E.G. %s 1 VCL-PMX <CR>\r\n", setprompt.command_name);
+         strcat(response_buf, buf);
+         //
+        strcat((char *)response_buf, "@OK@\r\n##");
+         superlen = strlen(response_buf);
+         msglen = superlen - 10;
+         //
+         /////////////////////
+         memset(buf,0,sizeof(buf));
+         sprintf(buf,"$$[%04d]",msglen);
+         for(j=0;j<8;j++)
+         {
+            response_buf[j] = buf[j];
+         }
+ #if DEBUG
+        debug_msg((char *)response_buf);
+ #endif
+         /////////////////////
+         ret = RET_SUCCESS;
+         goto endx;
+    }
+    //////////////////////////////////////////////////////////////////////
+    //Check Args
+    //check arg[1]
+    //////////////////////////////////////////////////
+    memset(tpromptstr,0,sizeof(tpromptstr));
+    memset(promptstr,0,sizeof(promptstr));
+    //////////////////////////////////////////////////
+    lenarg1 = strlen((char *)argv[1]);
+    debug_msg("Prompt len %d\r\n", lenarg1);
+    /////////////////////////////////////////////
+    if(lenarg1 < MIN_CMDSTRING_CHARS || lenarg1 > MAX_CMDSTRING_CHARS)
+    {
+        memset(oammsg,0,MAX_RESPSTRING_SIZE);
+        sprintf((char *)oammsg,"Illegal Description String size, 2-20 expected !\r\nSYNTAX ERROR !\r\n@FAIL@\r\n");
+        ret = RET_FAIL;
+        construct_oam_responsepkt(oammsg, oamresppkt);
+#if DEBUG
+       debug_msg((char *)oamresppkt->resppkt);
+#endif
+       memcpy(response_buf, oamresppkt->resppkt, oamresppkt->totallen );
+       goto endx;
+    }
+    //
+    //////////////////////////////////////////////////////////////////////
+    strcpy((char *)tpromptstr, (char *)argv[1]);
+    //convert to CAPS
+    //////////////////////////////
+    for(j=0;j<lenarg1;j++)
+    {
+        if(tpromptstr[j] >=0x61 && tpromptstr[j] <= 0x7a)
+        {
+            //a-z...make cAPS
+            promptstr[j] = tpromptstr[j] - 0x20;
+        }
+        else
+        {
+            promptstr[j] = tpromptstr[j];
+        }
+    }
+    debug_msg("new prompt %s len %d\r\n", promptstr, lenarg1);
+    //////////////////////////////////////////////////////////////////////
+    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    //////////////////////////////////////////////////////////////////////
+    //Normal Execution...Modify CARD Serial
+    flg = EEPROM_Serial_prompt(&promptstr[0], lenarg1);
+    if(flg != 0)
+    {
+        ret = RET_FAIL;
+        memset(oammsg,0,MAX_RESPSTRING_SIZE);
+        sprintf((char *)oammsg, "Error Saving in EEPROM !\r\nSYSTEM ERROR !\r\n@FAIL@\r\n");
+        construct_oam_responsepkt(oammsg, oamresppkt);
+#if DEBUG
+       debug_msg((char *)oamresppkt->resppkt);
+#endif
+       memcpy(response_buf, oamresppkt->resppkt, oamresppkt->totallen );
+       goto endx;
+    }
+    //
+    //////////////////////////////////////////////////////////////////////
+    set_prompt_string((char *)&promptstr[0], lenarg1);
+    //VALID RESPONSE
+    memset(oammsg,0,MAX_RESPSTRING_SIZE);
+    sprintf((char *)oammsg,"\r\nSUCCESS\r\n@OK@\r\n");
+    construct_oam_responsepkt(oammsg, oamresppkt);
+    memcpy(response_buf, oamresppkt->resppkt, oamresppkt->totallen );
+    #if DEBUG
+    debug_msg("Sent Response to OAM...\r\n");
+    debug_msg((char *)response_buf);
+    ajUART0crlf();
+    #endif
+    //
+    ret = RET_SUCCESS;
+    //////////////////////////////////////////////////////////////////////
+    ///////////////////////////////
+    endx:
+    vPortFree(oammsg);
+    vPortFree(oamresppkt);
+    return ret;
+    ///////////////////////////////
+}
+
+
 
 int handle_wipemem(int argc, char **argv, uint8_t cmdkwlen, char *response_buf)
 {
@@ -989,9 +1210,10 @@ int handle_logici2cwrrd(int argc, char **argv, uint8_t cmdkwlen, char *response_
 void init_difcommand_list_comfactory_settings(void)
 {
 	//cli group CLIGROUP_COMFACTORYSET
-	//1- 4(4nos)
+	//1- 5(5nos)
 	add_command_to_list(&setcomserial);
 	add_command_to_list(&setcomdesc);
+	add_command_to_list(&setprompt);
 	add_command_to_list(&wipemem);
 	add_command_to_list(&logici2cwrrd);
 	//

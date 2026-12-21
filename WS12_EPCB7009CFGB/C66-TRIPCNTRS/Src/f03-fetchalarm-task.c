@@ -300,8 +300,9 @@ void StartTaskFetchAlarm(void *argument)
             store_fetchalarms_mutex(alarmentry);
             ///////////////////////////////////////////////////////////////////////////
             loopcnt++;
+            //200MS CARD ALARM
             drive_cardalarm(1);
-            vTaskDelay(100);
+            vTaskDelay(200);
             drive_cardalarm(0);
             debug_msg("INTR AlarmFetch [%d]\r\n", loopcnt);
             ///////////////////////////////////////////////////////////////////////////

@@ -59,6 +59,7 @@ int EEPROM_Serial_clear(void);
 int EEPROM_Serial_default(void);
 int EEPROM_Serial_serno(uint8_t *serno, uint8_t len);
 int EEPROM_Serial_desc(uint8_t *desc, uint8_t len);
+int EEPROM_Serial_prompt(uint8_t *promptstr, uint8_t len);
 int EEPROM_WriteSerial(void);
 int EEPROM_ReadSerial(void);
 //=====================================================================

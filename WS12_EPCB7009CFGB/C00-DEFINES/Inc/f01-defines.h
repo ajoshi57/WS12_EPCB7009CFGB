@@ -1,7 +1,7 @@
 /****************************************************
   FILE NAME		: f01-defines.h
   ORIGINATOR	: A Joshi
-  LAST EDITED   : 17 DEC 2026
+  LAST EDITED   : 21 DEC 2026
   PROJECT		: WS12_EPCB7009CFGB
   Target        : TM4C129DNCPDT
   Crystal       : 25.0000Mhz
@@ -89,10 +89,10 @@
 //
 //CLI
 //
-#define SYSPROMPT "EPCB7009-CFG-B>"
+#define SYSPROMPT "VCL-PMX>"
 //
 /////////////////////////////////////////////////////////
-#define CFG_SYSTYPE  "EPCB7009 Configuration-B"
+#define CFG_SYSTYPE  "EPCB-9012-H-01 Configuration-B"
 #define CFG_DESC01 "Configuration supports:"
 #define CFG_DESC02 "4  Input Channels with Glitch Filter user configured on a per Channel Basis"
 #define CFG_DESC03 "16 Output Channels with user configured (per channel basis) Pulse Width"
@@ -100,7 +100,7 @@
 #define CFG_DESC05 "Same input maybe mapped to multiple outputs"
 //
 //#define CFG_FWVER "F/W Ver:1.0.0 Rel 29OCT2026 1800Hrs"
-#define CFG_FWVER "F/W Ver:1.0.0 Rel 17DEC2026 1700Hrs"
+#define CFG_FWVER "F/W Ver:1.0.0 Rel 21DEC2026 1730Hrs"
 /////////////////////////////////////////////////////////
 
 //UARTS AVAIL
